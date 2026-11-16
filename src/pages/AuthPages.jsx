@@ -977,7 +977,7 @@ const YEAR_OPTIONS = ['First Year', 'Second Year', 'Third Year', 'Fourth Year', 
 
 const REMEMBER_KEY = 'cc_remember_email';
 
-export function AuthPage({ mode, adminOnly = false }) {
+export function AuthPage({ mode }) {
   const isLogin = mode === 'login';
   const nav = useNavigate();
   const { setUser } = useAuth();
@@ -999,14 +999,14 @@ export function AuthPage({ mode, adminOnly = false }) {
   const [serverError, setServerError] = useState('');
 
   useEffect(() => {
-    if (isLogin && !adminOnly) {
+    if (isLogin) {
       const saved = localStorage.getItem(REMEMBER_KEY);
       if (saved) {
         setForm(prev => ({ ...prev, email: saved }));
         setRemember(true);
       }
     }
-  }, [isLogin, adminOnly]);
+  }, [isLogin]);
 
   const validateField = (name, value, currentForm = form) => {
     let err = '';
@@ -1015,7 +1015,7 @@ export function AuthPage({ mode, adminOnly = false }) {
       else if (value.trim().length < 2) err = 'Name must be at least 2 characters.';
     }
     if (name === 'email') {
-      if (!value.trim()) err = adminOnly ? 'Administrator email is required.' : 'Please enter your email address.';
+      if (!value.trim()) err = 'Please enter your email address.';
       else if (!validateEmail(value.trim())) err = 'Please enter a valid email address.';
     }
     if (name === 'password') {
@@ -1057,25 +1057,16 @@ export function AuthPage({ mode, adminOnly = false }) {
   };
 
   const done = (data, msg) => {
-    if (isLogin && !adminOnly) {
+    if (isLogin) {
       if (remember) localStorage.setItem(REMEMBER_KEY, form.email);
       else localStorage.removeItem(REMEMBER_KEY);
     }
-    if (adminOnly && data.user.role !== 'admin') {
-      notifyError('Administrator Login Failed', 'This account is not an administrator.');
-      return;
-    }
-    if (!adminOnly && data.user.role === 'admin') {
-      notifyError('Login Failed', 'Administrators must sign in through the admin portal.');
-      return;
-    }
     setUser(data.user);
     notifySuccess(
-      msg ||
-        (adminOnly ? 'Administrator access granted' : isLogin ? 'Welcome Back!' : 'Account Created!'),
+      msg || (isLogin ? 'Welcome Back!' : 'Account Created!'),
       `Signed in as ${data.user.name || data.user.email}`
     );
-    nav(adminOnly ? '/admin' : '/dashboard', { replace: true });
+    nav(data.user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
   };
 
   const submit = async event => {
@@ -1105,11 +1096,11 @@ export function AuthPage({ mode, adminOnly = false }) {
 
     setBusy(true);
     try {
-      const endpoint = isLogin ? (adminOnly ? '/auth/admin/login' : '/auth/login') : '/auth/register';
+      const endpoint = isLogin ? '/auth/login' : '/auth/register';
       const res = await api.post(endpoint, form);
       done(
         res,
-        adminOnly ? 'Administrator Login Successful' : isLogin ? 'Login Successful' : 'Registration Successful'
+        isLogin ? 'Login Successful' : 'Registration Successful'
       );
     } catch (err) {
       setServerError(err.message);
@@ -1133,24 +1124,12 @@ export function AuthPage({ mode, adminOnly = false }) {
     }
   };
 
-  const heading = adminOnly
-    ? 'Administrator Access'
-    : isLogin
-      ? 'Welcome back'
-      : 'Create your Campus Coin account';
+  const heading = isLogin ? 'Welcome back' : 'Create your Campus Coin account';
+  const subtitle = isLogin
+    ? 'Sign in to continue managing your finances.'
+    : 'Start building smarter money habits today.';
 
-  const subtitle = adminOnly
-    ? 'Authorized Campus Coin administrators only.'
-    : isLogin
-      ? 'Sign in to continue managing your finances.'
-      : 'Start building smarter money habits today.';
-
-  const headerRight = adminOnly ? (
-    <Link to="/" style={headerLinkStyle}>
-      <ArrowRightIcon size={12} className="rotate-180" />
-      Back to Campus Coin
-    </Link>
-  ) : isLogin ? (
+  const headerRight = isLogin ? (
     <Link to="/register" style={headerLinkStyle}>
       New here? Register
     </Link>
@@ -1160,7 +1139,7 @@ export function AuthPage({ mode, adminOnly = false }) {
     </Link>
   );
 
-  const isWide = !isLogin && !adminOnly;
+  const isWide = !isLogin;
 
   return (
     <AuthLayout headerRight={headerRight} wide={isWide}>
@@ -1169,24 +1148,17 @@ export function AuthPage({ mode, adminOnly = false }) {
           <Logo height={44} className="text-white" />
         </div>
 
-        {adminOnly && (
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-cyan-200">
-            <ShieldIcon size={12} />
-            Protected administrative access
-          </div>
-        )}
-
         <h2 className="text-[22px] font-extrabold tracking-tight text-white sm:text-[25px]">{heading}</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-slate-400">{subtitle}</p>
 
         <form
           onSubmit={submit}
           className={`mt-6 gap-x-5 gap-y-5 ${
-            isLogin || adminOnly ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-2'
+            isLogin ? 'flex flex-col' : 'grid grid-cols-1 sm:grid-cols-2'
           }`}
           noValidate
         >
-          {!isLogin && !adminOnly && (
+          {!isLogin && !false && (
             <FloatField
               id="auth-name"
               label="Full name"
@@ -1203,7 +1175,7 @@ export function AuthPage({ mode, adminOnly = false }) {
 
           <FloatField
             id="auth-email"
-            label={adminOnly ? 'Admin email' : 'Email address'}
+            label="Email address"
             icon={<MailIcon size={15} />}
             type="email"
             name="email"
@@ -1215,7 +1187,7 @@ export function AuthPage({ mode, adminOnly = false }) {
             error={errors.email}
           />
 
-          <div className={isLogin || adminOnly ? 'contents' : 'sm:col-span-2'}>
+          <div className={isLogin ? 'contents' : 'sm:col-span-2'}>
             <PasswordField
               id="auth-password"
               label={isLogin ? 'Password' : 'Create a strong password'}
@@ -1234,7 +1206,7 @@ export function AuthPage({ mode, adminOnly = false }) {
             />
           </div>
 
-          {!isLogin && !adminOnly && (
+          {!isLogin && !false && (
             <>
               <PasswordField
                 id="auth-confirm"
@@ -1275,7 +1247,7 @@ export function AuthPage({ mode, adminOnly = false }) {
             </>
           )}
 
-          {isLogin && !adminOnly && (
+          {isLogin && !false && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-400">
                 <input
@@ -1302,14 +1274,14 @@ export function AuthPage({ mode, adminOnly = false }) {
               </>
             ) : (
               <>
-                {adminOnly ? 'Admin Sign In' : isLogin ? 'Sign In' : 'Create Account'}
+                {isLogin ? 'Sign In' : 'Create Account'}
                 <ArrowRightIcon size={16} />
               </>
             )}
           </PrimaryButton>
         </form>
 
-        {!adminOnly && (
+        {!false && (
           <>
             <div className="my-4 flex items-center gap-3">
               <span className="h-px flex-1 bg-white/10" />

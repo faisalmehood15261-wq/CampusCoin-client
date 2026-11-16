@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -17,7 +16,7 @@ function Guard({ children, admin = false, studentOnly = false }) {
   const { user, loading } = useAuth();
 
   if (loading) return <Loader/>;
-  if (!user) return <Navigate to={admin ? '/admin/login' : '/login'} replace/>;
+  if (!user) return <Navigate to="/login" replace/>;
 
   if (admin && user.role !== 'admin') {
     return <Navigate to="/dashboard" replace/>;
@@ -30,27 +29,11 @@ function Guard({ children, admin = false, studentOnly = false }) {
   return children;
 }
 
-function Guest({ children, allowRole = 'student' }) {
-  const { user, loading, signOut } = useAuth();
-  const [switching, setSwitching] = useState(false);
+function Guest({ children }) {
+  const { user, loading } = useAuth();
 
-  useEffect(() => {
-    if (loading || !user || user.role === allowRole || switching) return undefined;
-    let active = true;
-    setSwitching(true);
-    signOut().finally(() => {
-      if (active) setSwitching(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [user, loading, allowRole, switching, signOut]);
-
-  if (loading || switching) return <Loader/>;
-
-  if (user && user.role === allowRole) {
-    return <Navigate to={homeFor(user.role)} replace/>;
-  }
+  if (loading) return <Loader/>;
+  if (user) return <Navigate to={homeFor(user.role)} replace/>;
 
   return children;
 }
@@ -60,16 +43,11 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing/>}/>
 
-      <Route path="/login" element={<Guest allowRole="student"><AuthPage mode="login"/></Guest>}/>
+      <Route path="/login" element={<Guest><AuthPage mode="login"/></Guest>}/>
 
-      <Route
-        path="/admin/login"
-        element={<Guest allowRole="admin"><AuthPage mode="login" adminOnly/></Guest>}
-      />
-
-      <Route path="/register" element={<Guest allowRole="student"><AuthPage mode="register"/></Guest>}/>
-      <Route path="/forgot-password" element={<Guest allowRole="student"><ForgotPassword/></Guest>}/>
-      <Route path="/reset-password/:token" element={<Guest allowRole="student"><ResetPassword/></Guest>}/>
+      <Route path="/register" element={<Guest><AuthPage mode="register"/></Guest>}/>
+      <Route path="/forgot-password" element={<Guest><ForgotPassword/></Guest>}/>
+      <Route path="/reset-password/:token" element={<Guest><ResetPassword/></Guest>}/>
 
       <Route element={<Guard><AppShell/></Guard>}>
         <Route path="/dashboard" element={<Guard studentOnly><Dashboard/></Guard>}/>
