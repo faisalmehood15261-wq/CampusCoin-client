@@ -22,7 +22,6 @@ import {
   Repeat2,
   ScanLine,
   Send,
-  ShieldAlert,
   Sparkles,
   Tags,
   Target,
@@ -510,14 +509,6 @@ function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-2.5 lg:flex">
-            <CtaLink
-              to="/admin/login"
-              variant="ghost"
-              className="rounded-full border-cyan-500/40 !bg-cyan-500/10 !px-3.5 !py-1.5 hover:!bg-cyan-500/20 text-[12.5px]"
-            >
-              <ShieldAlert size={14} className="text-cyan-400" />
-              Admin Login
-            </CtaLink>
             <CtaLink to="/login" variant="text" className="!px-3 !py-1.5 text-[13.5px]">
               Login
             </CtaLink>
@@ -562,10 +553,6 @@ function Navbar() {
               </CtaLink>
               <CtaLink to="/login" variant="secondary" className="w-full justify-center">
                 User Login
-              </CtaLink>
-              <CtaLink to="/admin/login" variant="ghost" className="w-full justify-center">
-                <ShieldAlert size={15} className="text-cyan-400" />
-                Admin Portal Login
               </CtaLink>
             </div>
           </div>
@@ -637,14 +624,6 @@ function Hero() {
                   className="w-full text-base sm:w-auto !px-7 !py-4"
                 >
                   Explore Features
-                </CtaLink>
-                <CtaLink
-                  to="/admin/login"
-                  variant="ghost"
-                  className="w-full text-base sm:w-auto !px-6 !py-4"
-                >
-                  <ShieldAlert size={18} className="text-cyan-400" />
-                  Admin Login
                 </CtaLink>
               </div>
             </Reveal>
