@@ -1227,15 +1227,7 @@ function Footer() {
                   Create Student Account
                 </Link>
               </li>
-              <li>
-                <Link
-                  to="/admin/login"
-                  className={`inline-flex items-center gap-1.5 font-medium text-cyan-400 transition-colors hover:text-cyan-300 ${FOCUS_RING}`}
-                >
-                  <ShieldAlert size={14} />
-                  Admin Control Portal
-                </Link>
-              </li>
+
             </ul>
           </div>
 
